@@ -30,7 +30,7 @@ return [
     'email'                => ':attribute は有効なメールアドレス形式でなければなりません。',
     'exists'               => '選択された :attribute は正しくありません。',
     'file'                 => ':attribute はファイルでなければなりません。',
-    'filled'               => ':attribute は必須です。',
+    'filled'               => ':attribute は必ず指定してください。',
     'gt'                   => [
         'numeric' => ':attribute は :value より大きくなければなりません。',
         'file'    => ':attribute は :value KB より大きくなければなりません。',
@@ -83,13 +83,13 @@ return [
     'password'             => 'パスワードが正しくありません。',
     'present'              => ':attribute が存在していません。',
     'regex'                => ':attribute の形式が正しくありません。',
-    'required'             => ':attribute は必須です。',
-    'required_if'          => ':attribute は :other が :value の場合必須です。',
-    'required_unless'      => ':attribute は :other が :values に含まれない場合必須です。',
-    'required_with'        => ':attribute は :values がある場合必須です。',
-    'required_with_all'    => ':attribute は :values が全てある場合必須です。',
-    'required_without'     => ':attribute は :values がない場合必須です。',
-    'required_without_all' => ':attribute は :values が全てない場合必須です。',
+    'required'             => ':attribute は必ず指定してください。',
+    'required_if'          => ':attribute は :other が :value の場合必ず指定してください。',
+    'required_unless'      => ':attribute は :other が :values に含まれない場合必ず指定してください。',
+    'required_with'        => ':attribute は :values がある場合必ず指定してください。',
+    'required_with_all'    => ':attribute は :values が全てある場合必ず指定してください。',
+    'required_without'     => ':attribute は :values がない場合必ず指定してください。',
+    'required_without_all' => ':attribute は :values が全てない場合必ず指定してください。',
     'same'                 => ':attribute と :other は一致しなければなりません。',
     'size' => [
         'numeric' => ':attribute は :size でなければなりません。',
@@ -104,4 +104,9 @@ return [
     'uploaded'             => ':attribute のアップロードに失敗しました。',
     'url'                  => ':attribute は有効なURL形式でなければなりません。',
     'uuid'                 => ':attribute は有効なUUIDでなければなりません。',
+
+    'attributes' => [
+        'title' => '件名',
+        'content' => '本文',
+    ],
 ];
