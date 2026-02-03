@@ -7,9 +7,11 @@ const nl2br = (str) => {
 
 
 // 初期表示を当日として取得
-
-const getToday = () => {
+const getToday = (addMonth = 0) => {
     const today = new Date();
+    // addMonth分翌月表示
+    today.setMonth(today.getMonth() + addMonth);
+
     const year = today.getFullYear();
     const month = ('0' + (today.getMonth() + 1)).slice(-2)
     const day = ('0' + today.getDate()).slice(-2)

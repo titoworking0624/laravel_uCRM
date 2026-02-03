@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnalysisController;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -11,3 +12,6 @@ Route::get('/searchCustomers', function (Request $request) {
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+// 分析用apiルート
+Route::get('/analysis', [AnalysisController::class,'index'])->middleware('auth:sanctum')->name('api.analysis');
