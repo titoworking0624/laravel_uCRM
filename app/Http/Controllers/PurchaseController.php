@@ -6,6 +6,7 @@ use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
 use App\Models\Customer;
 use App\Models\Item;
+use App\Models\Order;
 use App\Models\Purchase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -17,7 +18,18 @@ class PurchaseController extends Controller
      */
     public function index()
     {
-        //
+        // dd(Order::paginate(50));
+
+        // 合計
+        $orders = Order::groupBy('id')->selectRaw('
+                id,customer_name,sum(subtotal) as total, status, created_at
+            ')->paginate(50);
+
+        // dd($orders);
+
+        return Inertia::render('Purchases/Index', [
+            'orders' => $orders
+        ]);
     }
 
     /**
@@ -77,7 +89,26 @@ class PurchaseController extends Controller
      */
     public function show(Purchase $purchase)
     {
-        //
+        // 小計
+        $items = Order::where('id', $purchase->id)->get();
+
+        // 合計
+        $order = Order::groupBy('id')
+            ->where('id', $purchase->id)
+            ->selectRaw('
+                id,
+                customer_name,
+                sum(subtotal) as total,
+                status,
+                created_at
+            ')
+            ->get();
+
+        // dd($items,$order);
+        return Inertia::render('Purchases/Show', [
+            'items' => $items,
+            'order' => $order,
+        ]);
     }
 
     /**
@@ -85,7 +116,44 @@ class PurchaseController extends Controller
      */
     public function edit(Purchase $purchase)
     {
-        //
+        $purchase = Purchase::find($purchase->id);
+
+        $allItems = Item::select('id', 'name', 'price')->get();
+
+        $items = [];
+
+        foreach ($allItems as $allItem) {
+            $quantity = 0;
+            foreach ($purchase->items as $item) {
+                if ($allItem->id == $item->id) {
+                    $quantity = $item->pivot->quantity;
+                }
+            }
+            array_push($items, [
+                'id' => $allItem->id,
+                'name' => $allItem->name,
+                'price' => $allItem->price,
+                'quantity' => $quantity,
+            ]);
+        }
+        // dd($items);
+        $order = Order::groupBy('id')
+            ->where('id', $purchase->id)
+            ->selectRaw('
+                id,
+                customer_id,
+                customer_name,
+                status,
+                created_at
+            ')
+            ->get();
+
+
+
+        return Inertia::render('Purchases/Edit', [
+            'items' => $items,
+            'order' => $order
+        ]);
     }
 
     /**
@@ -93,7 +161,31 @@ class PurchaseController extends Controller
      */
     public function update(UpdatePurchaseRequest $request, Purchase $purchase)
     {
-        //
+        // dd($request,$purchase);
+
+        DB::beginTransaction();
+
+        try {
+            $purchase->status = $request->status;
+            $purchase->save();
+
+            $items = [];
+            foreach ($request->items as $item) {
+                $items = $items + [
+                    $item['id'] => [
+                        'quantity' => $item['quantity']
+                    ]
+                ];
+            }
+            // dd($items);
+            $purchase->items()->sync($items);
+
+            DB::commit();
+
+            return to_route('dashboard');
+        } catch (\Exception $e) {
+            DB::rollBack();
+        }
     }
 
     /**
